@@ -175,7 +175,7 @@ export default defineConfig({
   plugins: [
     react(),
     {
-      name: 'jira-mock-api',
+      name: 'xira-mock-api',
       configureServer(server) {
         // POST /upload - Upload attachment files
         server.middlewares.use('/upload', async (req, res, next) => {
@@ -516,7 +516,7 @@ export default defineConfig({
   server: {
     port: 0,
     strictPort: false,
-    allowedHosts: ['jira-app.example.com'],
+    allowedHosts: ['xira-app.example.com'],
     watch: {
       usePolling: true,
       interval: 1000
