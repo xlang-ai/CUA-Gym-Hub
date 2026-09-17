@@ -161,7 +161,7 @@
           {/* View Content */}
           <div className="flex-1 overflow-hidden bg-surface-gray relative">
             {currentView === VIEWS.TABLE && (
-              <TableView board={visibleBoard} onOpenItem={setSelectedItem} />
+              <TableView key={board.id} board={visibleBoard} onOpenItem={setSelectedItem} />
             )}
             {currentView === VIEWS.KANBAN && (
               <KanbanView board={visibleBoard} />

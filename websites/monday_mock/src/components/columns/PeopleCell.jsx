@@ -3,7 +3,7 @@ import { useAppContext } from '../../context/AppContext';
 
 export default function PeopleCell({ column, item, value, onChange }) {
   const { state, dispatch } = useAppContext();
-  const rawValue = value && typeof value === 'object' ? value.value : value;
+  const rawValue = value && typeof value === 'object' && Object.prototype.hasOwnProperty.call(value, 'value') ? value.value : value;
   const selectedIds = Array.isArray(rawValue) ? rawValue : (rawValue ? [rawValue] : []);
   const users = state.users;
 

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useAppContext } from '../context/AppContext';
+import { useAppStore } from '../lib/store';
 import { AIRLINES } from '../lib/data';
 
 function useOutsideClick(ref, onClose) {
@@ -550,7 +550,7 @@ function AllFiltersModal({ filters, onClose, onApply }) {
 }
 
 export default function FilterChips() {
-  const { state, setFilters } = useAppContext();
+  const { state, setFilters } = useAppStore();
   const filters = state.filters || {};
   const [showAllFilters, setShowAllFilters] = useState(false);
 

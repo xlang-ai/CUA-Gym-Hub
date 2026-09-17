@@ -17,8 +17,9 @@
       switch (type) {
         case COLUMN_TYPES.STATUS:
           return <StatusCell value={value} column={column} onChange={onChange} />;
+        case 'people':
         case COLUMN_TYPES.PERSON:
-          return <PersonCell value={value} onChange={onChange} />;
+          return <PersonCell column={column} value={value} onChange={onChange} />;
         case COLUMN_TYPES.DATE:
           return <DateCell value={value} onChange={onChange} />;
         case COLUMN_TYPES.TIMELINE:
@@ -32,6 +33,7 @@
         default:
           return (
             <input
+              aria-label={column.title}
               className="w-full h-full px-2 bg-transparent outline-none text-sm"
               value={value || ''}
               onChange={(e) => onChange(e.target.value)}

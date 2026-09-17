@@ -14,8 +14,9 @@
       switch (type) {
         case COLUMN_TYPES.STATUS:
           return <div className="h-10 w-40"><StatusCell value={value} column={column} onChange={onChange} /></div>;
+        case 'people':
         case COLUMN_TYPES.PERSON:
-          return <div className="h-10 w-full"><PersonCell value={value} onChange={onChange} /></div>;
+          return <div className="h-10 w-full"><PersonCell column={column} value={value} onChange={onChange} /></div>;
         case COLUMN_TYPES.DATE:
           return <div className="h-10 w-full border border-gray-200 rounded"><DateCell value={value} onChange={onChange} /></div>;
         case COLUMN_TYPES.TIMELINE:

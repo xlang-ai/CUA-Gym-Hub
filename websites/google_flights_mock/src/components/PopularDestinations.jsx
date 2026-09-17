@@ -1,10 +1,10 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAppContext } from '../context/AppContext';
+import { useAppStore } from '../lib/store';
 import { AIRPORTS } from '../lib/data';
 
 export default function PopularDestinations() {
-  const { state, setSearch } = useAppContext();
+  const { state, setSearch } = useAppStore();
   const navigate = useNavigate();
   const destinations = state.popularDestinations || [];
 

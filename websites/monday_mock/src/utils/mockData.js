@@ -73,7 +73,7 @@
       return null;
     };
 
-    const serializeCurrentState = (state) => {
+    export const serializeCurrentState = (state) => {
       if (!Array.isArray(state?.boards)) return state;
       const boards = Object.fromEntries(state.boards.map(board => {
         const { columns, groups, items, updates, activities, ...rest } = board;
@@ -93,10 +93,10 @@
             ? rawValue.value
             : rawValue;
           const column = (board.columns || []).find(candidate => candidate.id === columnId);
-          const normalized = column?.type === 'people'
+          const normalized = ['people', 'person'].includes(column?.type)
             ? (Array.isArray(value) ? value : [value]).filter(Boolean).map(candidate => usersByName[candidate] || candidate)
             : value;
-          return [columnId, { value: column?.type === 'people' ? normalized : normalized }];
+          return [columnId, { value: normalized }];
         })),
         subitemIds: item.subitemIds || (item.subitems || []).map(subitem => subitem.id),
         updatedAt: item.updatedAt || new Date().toISOString()
@@ -106,6 +106,10 @@
         ...state,
         boards,
         items,
+        users: Object.fromEntries(Object.values(state.users || {}).map(user => [user.id, user])),
+        workspaces: Object.fromEntries(Object.values(state.workspaces || {}).map(workspace => [workspace.id, workspace])),
+        columns: Object.fromEntries(state.boards.flatMap(board => (board.columns || []).map(column => [column.id, column]))),
+        groups: Object.fromEntries(state.boards.flatMap(board => (board.groups || []).map(group => [group.id, { ...group, boardId: board.id }]))),
         ui: {
           ...(state.ui || {}),
           activeBoardId: pathBoardId || state.ui?.activeBoardId || state.boards[0]?.id || null

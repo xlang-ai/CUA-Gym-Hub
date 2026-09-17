@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Heart } from 'lucide-react';
-import { useApp } from '../context/AppContext';
+import { useStore } from '../context/StoreContext';
 import './RestaurantCard.css';
 
 const FOOD_COLORS = [
@@ -54,8 +54,8 @@ function getPromoBadge(restaurant) {
 }
 
 export default function RestaurantCard({ restaurant }) {
-  const { state, toggleFavorite } = useApp();
-  const isFav = state.user.favoriteRestaurantIds.includes(restaurant.id);
+  const { state, toggleFavorite } = useStore();
+  const isFav = state.favorites.includes(restaurant.id);
   const promoBadge = getPromoBadge(restaurant);
   const deliveryInfo = restaurant.deliveryFee === 0
     ? 'Lowest Delivery Fee'

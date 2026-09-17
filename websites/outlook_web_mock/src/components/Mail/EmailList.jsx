@@ -46,14 +46,14 @@ export default function EmailList({ selectedFolder, selectedEmailId, onSelectEma
   const conversationView = state.settings?.conversationView !== false;
 
   const folderEmails = useMemo(() => {
-    let msgs = state.messages.filter(e => e.parentFolderId === selectedFolder);
+    let msgs = state.emails.filter(e => e.folderId === selectedFolder);
 
     // Search filter
     if (state.searchQuery) {
       const q = state.searchQuery.toLowerCase();
-      msgs = state.messages.filter(e =>
+      msgs = state.emails.filter(e =>
         e.subject.toLowerCase().includes(q) ||
-        e.bodyPreview.toLowerCase().includes(q) ||
+        e.preview.toLowerCase().includes(q) ||
         e.from.name.toLowerCase().includes(q) ||
         e.from.email.toLowerCase().includes(q)
       );
@@ -63,9 +63,9 @@ export default function EmailList({ selectedFolder, selectedEmailId, onSelectEma
       // Pinned first
       if (a.isPinned && !b.isPinned) return -1;
       if (!a.isPinned && b.isPinned) return 1;
-      return new Date(b.receivedDateTime) - new Date(a.receivedDateTime);
+      return new Date(b.timestamp) - new Date(a.timestamp);
     });
-  }, [state.messages, selectedFolder, state.searchQuery]);
+  }, [state.emails, selectedFolder, state.searchQuery]);
 
   const displayEmails = useMemo(() => {
     if (!showFocusedTabs || state.searchQuery) return folderEmails;
@@ -108,7 +108,7 @@ export default function EmailList({ selectedFolder, selectedEmailId, onSelectEma
 
     const dateGroups = {};
     unpinnedMsgs.forEach(e => {
-      const group = getDateGroup(e.receivedDateTime);
+      const group = getDateGroup(e.timestamp);
       if (!dateGroups[group]) dateGroups[group] = [];
       dateGroups[group].push(e);
     });
@@ -255,7 +255,7 @@ function EmailRow({ email, isSelected, onClick, onDelete, onFlag, onPin, onConte
                 </button>
                 <button
                   onClick={(e) => { e.stopPropagation(); onFlag(); }}
-                  className={`p-0.5 hover:bg-neutral-200 rounded ${email.flag.flagStatus === 'flagged' ? 'text-danger' : 'text-neutral-400'}`}
+                  className={`p-0.5 hover:bg-neutral-200 rounded ${email.flag?.flagStatus === 'flagged' ? 'text-danger' : 'text-neutral-400'}`}
                   title="Flag"
                 >
                   <Flag className="w-3.5 h-3.5" />
@@ -270,7 +270,7 @@ function EmailRow({ email, isSelected, onClick, onDelete, onFlag, onPin, onConte
               </div>
               {/* Time - hidden on hover */}
               <span className="text-xs text-neutral-400 whitespace-nowrap group-hover:hidden">
-                {formatTime(email.receivedDateTime)}
+                {formatTime(email.timestamp)}
               </span>
             </div>
           </div>
@@ -288,7 +288,7 @@ function EmailRow({ email, isSelected, onClick, onDelete, onFlag, onPin, onConte
           {showPreview && (
             <div className="flex items-center gap-1.5 mt-0.5">
               <span className="text-xs text-neutral-400 truncate flex-1">
-                {email.bodyPreview}
+                  {email.preview}
               </span>
               {/* Category dots */}
               {email.categories.map(cat => (
@@ -299,12 +299,12 @@ function EmailRow({ email, isSelected, onClick, onDelete, onFlag, onPin, onConte
                 />
               ))}
               {email.hasAttachments && <Paperclip className="w-3 h-3 text-neutral-400 flex-shrink-0" />}
-              {email.flag.flagStatus === 'flagged' && !email.categories.length && (
+              {email.flag?.flagStatus === 'flagged' && !email.categories.length && (
                 <Flag className="w-3 h-3 text-danger flex-shrink-0" />
               )}
             </div>
           )}
-          {!showPreview && (email.categories.length > 0 || email.hasAttachments || email.flag.flagStatus === 'flagged') && (
+          {!showPreview && (email.categories.length > 0 || email.hasAttachments || email.flag?.flagStatus === 'flagged') && (
             <div className="flex items-center gap-1.5 mt-0.5">
               {email.categories.map(cat => (
                 <span
@@ -314,7 +314,7 @@ function EmailRow({ email, isSelected, onClick, onDelete, onFlag, onPin, onConte
                 />
               ))}
               {email.hasAttachments && <Paperclip className="w-3 h-3 text-neutral-400 flex-shrink-0" />}
-              {email.flag.flagStatus === 'flagged' && <Flag className="w-3 h-3 text-danger flex-shrink-0" />}
+                {email.flag?.flagStatus === 'flagged' && <Flag className="w-3 h-3 text-danger flex-shrink-0" />}
             </div>
           )}
         </div>
@@ -335,7 +335,7 @@ function EmailContextMenu({ email, x, y, onClose, actions, state, folders }) {
     { label: 'Forward', icon: Forward, action: () => actions.setComposeState({ mode: 'forward', forwardFrom: email, subject: `Fw: ${email.subject}`, body: email.body.content }) },
     { type: 'separator' },
     { label: email.isRead ? 'Mark as unread' : 'Mark as read', icon: email.isRead ? Mail : MailOpen, action: () => actions.toggleRead(email.id) },
-    { label: email.flag.flagStatus === 'flagged' ? 'Unflag' : 'Flag', icon: Flag, action: () => actions.toggleFlag(email.id) },
+    { label: email.flag?.flagStatus === 'flagged' ? 'Unflag' : 'Flag', icon: Flag, action: () => actions.toggleFlag(email.id) },
     { label: email.isPinned ? 'Unpin' : 'Pin', icon: Pin, action: () => actions.togglePin(email.id) },
     { type: 'separator' },
     { label: 'Delete', icon: Trash2, action: () => actions.deleteMessage(email.id), danger: true },
@@ -391,7 +391,7 @@ function EmailContextMenu({ email, x, y, onClose, actions, state, folders }) {
 
               {item.submenu === 'move' && showMoveSubmenu && (
                 <div className="absolute left-full top-0 ml-1 bg-white rounded-lg shadow-xl border border-neutral-200 py-1 w-48">
-                  {folders.filter(f => f.id !== email.parentFolderId).map(folder => (
+                  {folders.filter(f => f.id !== email.folderId).map(folder => (
                     <button
                       key={folder.id}
                       onClick={() => { actions.moveMessage(email.id, folder.id); onClose(); }}

@@ -1,14 +1,16 @@
 
-    import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
-    import { INITIAL_STATE, initializeData as initializeRawData, getInitialState, fetchCustomState, getSessionId, saveState } from '../utils/mockData';
+    import React, { createContext, useContext, useEffect } from 'react';
+    import { useAppContext } from './AppContext';
+    import { useLocation } from 'react-router-dom';
+    import { serializeCurrentState } from '../utils/mockData';
+    import { getInitialState } from '../utils/dataManager';
     import { v4 as uuidv4 } from 'uuid';
 
     const StoreContext = createContext();
 
     // The task corpus uses normalized entity maps while this legacy context
     // renders array-based boards. Adapt at the context boundary.
-    const initializeData = (sid = null, customState = null) => {
-      const data = initializeRawData(sid, customState);
+    const toLegacy = (data) => {
       if (Array.isArray(data?.boards)) return data;
       const users = Object.values(data?.users || {});
       const workspaces = Object.values(data?.workspaces || {});
@@ -21,7 +23,7 @@
         groups: groups.filter(group => board.groupIds?.includes(group.id)),
         items: items.filter(item => item.boardId === board.id).map(item => ({
           ...item,
-          columnValues: Object.fromEntries(Object.entries(item.columnValues || {}).map(([id, value]) => [id, value?.value ?? value]))
+          columnValues: Object.fromEntries(Object.entries(item.columnValues || {}).map(([id, value]) => [id, value && typeof value === 'object' && Object.prototype.hasOwnProperty.call(value, 'value') ? value.value : value]))
         })),
         updates: Object.values(data.updates || {}).filter(update => update.boardId === board.id),
         activities: Object.values(data.activityLog || {}).filter(activity => activity.boardId === board.id)
@@ -38,46 +40,22 @@
     export const useStore = () => useContext(StoreContext);
 
     export const StoreProvider = ({ children }) => {
-      const [state, setState] = useState(null);
-      const [loading, setLoading] = useState(true);
-      const sidRef = useRef(getSessionId());
-      const initDone = useRef(false);
-
+      // One canonical store owns persistence. The legacy table is only a view adapter;
+      // independent providers previously overwrote each other's changes on navigation/reload.
+      const { state: canonical, dispatch, sid } = useAppContext();
+      const location = useLocation();
+      const state = toLegacy(canonical);
+      const initialState = toLegacy(getInitialState(sid) || canonical);
+      const setState = (updater) => {
+        const next = typeof updater === 'function' ? updater(state) : updater;
+        dispatch({ type: 'SET_STATE', payload: serializeCurrentState(next) });
+      };
       useEffect(() => {
-        if (initDone.current) return;
-        initDone.current = true;
-
-        const sid = sidRef.current;
-
-        if (sid) {
-          // Check BEFORE initializeData if session data already exists in localStorage
-          const sessionKey = `monday_clone_initial_state_${sid}`;
-          const isRefresh = localStorage.getItem(sessionKey) !== null;
-
-          if (isRefresh) {
-            const data = initializeData(sid);
-            setState(data);
-            setLoading(false);
-          } else {
-            fetchCustomState(sid).then(customState => {
-              const data = initializeData(sid, customState);
-              setState(data);
-              setLoading(false);
-            });
-          }
-        } else {
-          const data = initializeData();
-          setState(data);
-          setLoading(false);
+        const boardId = location.pathname.match(/^\/board\/([^/]+)/)?.[1];
+        if (boardId && canonical.boards[boardId] && canonical.ui?.activeBoardId !== boardId) {
+          dispatch({ type: 'SET_ACTIVE_BOARD', payload: { boardId } });
         }
-      }, []);
-
-      // Persist to localStorage whenever state changes
-      useEffect(() => {
-        if (state) {
-          saveState(state, sidRef.current);
-        }
-      }, [state]);
+      }, [location.pathname, canonical.ui?.activeBoardId]);
 
       // Actions
       const updateItemValue = (boardId, itemId, columnId, value) => {
@@ -262,21 +240,17 @@
       };
 
       const getStateDiff = () => {
-        const initial = getInitialState(sidRef.current) || INITIAL_STATE;
+        const initial = initialState;
         return {
           boardsCount: (state?.boards?.length || 0) - (initial.boards?.length || 0),
           itemsCount: (state?.boards?.reduce((acc, b) => acc + b.items.length, 0) || 0) - (initial.boards?.reduce((acc, b) => acc + b.items.length, 0) || 0)
         };
       };
 
-      if (loading) {
-        return <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>Loading...</div>;
-      }
-
       return (
         <StoreContext.Provider value={{
           state,
-          initialState: getInitialState(sidRef.current) || INITIAL_STATE,
+          initialState,
           updateItemValue,
           updateState,
           addItem,

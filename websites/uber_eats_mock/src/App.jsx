@@ -2,13 +2,11 @@
     import React, { useState } from 'react';
     import { BrowserRouter, Routes, Route, Navigate, useLocation, useSearchParams } from 'react-router-dom';
     import { StoreProvider } from './context/StoreContext';
-    import { AppProvider } from './context/AppContext';
     import Navbar from './components/Navbar';
     import CartDrawer from './components/CartDrawer';
     import CartSwitchDialog from './components/CartSwitchDialog';
     import Home from './pages/Home';
     import RestaurantDetails from './pages/RestaurantDetails';
-    import StorePage from './pages/StorePage';
     import Checkout from './pages/Checkout';
     import Orders from './pages/Orders';
     import GoEndpoint from './pages/GoEndpoint';
@@ -42,14 +40,13 @@
 
     export default function App() {
       return (
-        <AppProvider>
         <StoreProvider>
           <BrowserRouter>
             <Layout>
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/restaurant/:id" element={<RestaurantDetails />} />
-                <Route path="/store/:id" element={<StorePage />} />
+                <Route path="/store/:id" element={<RestaurantDetails />} />
                 <Route path="/checkout" element={<Checkout />} />
                 <Route path="/orders" element={<Orders />} />
                 <Route path="/go" element={<GoEndpoint />} />
@@ -57,6 +54,5 @@
             </Layout>
           </BrowserRouter>
         </StoreProvider>
-        </AppProvider>
       );
     }

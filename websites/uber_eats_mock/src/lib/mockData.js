@@ -155,33 +155,36 @@
 
     function normalizeCartItem(item, index) {
       return {
+        ...item,
         cartItemId: item.cartItemId || item.id || `cart_item_${index}`,
-        menuItem: item.menuItem || item.item || {},
+        menuItem: item.menuItem || item.item || { id: item.menuItemId, name: item.name, price: item.unitPrice ?? item.price ?? 0 },
         quantity: typeof item.quantity === 'number' ? item.quantity : 1,
         modifiers: item.modifiers || {},
-        instructions: item.instructions || item.notes || '',
+        instructions: item.instructions || item.specialInstructions || item.notes || '',
       };
     }
 
     function normalizeOrderItem(item, index) {
       return {
+        ...item,
         cartItemId: item.cartItemId || item.id || `order_item_${index}`,
-        menuItem: item.menuItem || item.item || {},
+        menuItem: item.menuItem || item.item || { id: item.menuItemId, name: item.name, price: item.unitPrice ?? item.price ?? 0 },
         quantity: typeof item.quantity === 'number' ? item.quantity : 1,
         modifiers: item.modifiers || {},
-        instructions: item.instructions || item.notes || '',
+        instructions: item.instructions || item.specialInstructions || item.notes || '',
       };
     }
 
     function normalizeOrder(order, index) {
       const rawItems = Array.isArray(order.items) ? order.items : [];
       return {
+        ...order,
         id: order.id || `order_custom_${index}`,
         userId: order.userId || order.user || 'user-1',
         restaurantId: order.restaurantId || order.restaurant || null,
         items: rawItems.map((item, i) => normalizeOrderItem(item, i)),
         status: order.status || 'preparing',
-        created: order.created || order.createdAt || Date.now(),
+        created: order.created || order.createdAt || order.placedAt || Date.now(),
         deliveryDetails: order.deliveryDetails || {},
         total: order.total || { subtotal: 0, fee: 0, tax: 0, total: 0 },
       };
@@ -189,6 +192,7 @@
 
     function normalizeRestaurant(rest, index) {
       return {
+        ...rest,
         id: rest.id || `rest_custom_${index}`,
         name: rest.name || `Restaurant ${index}`,
         cuisine: rest.cuisine || rest.type || 'American',
@@ -204,6 +208,7 @@
 
     function normalizeMenuItem(item, index) {
       return {
+        ...item,
         id: item.id || `item_custom_${index}`,
         restaurantId: item.restaurantId || item.restaurant || null,
         name: item.name || item.title || `Item ${index}`,
@@ -211,8 +216,12 @@
         price: typeof item.price === 'number' ? item.price : 10,
         image: item.image || item.img || '',
         category: item.category || item.cat || 'Mains',
-        dietary: Array.isArray(item.dietary) ? item.dietary : [],
-        modifiers: Array.isArray(item.modifiers) ? item.modifiers : [MODIFIERS.size, MODIFIERS.extras],
+        dietary: Array.isArray(item.dietary) ? item.dietary : (item.dietaryTags || []),
+        modifiers: Array.isArray(item.modifiers) ? item.modifiers : (item.customizationGroups || []).map(group => ({
+          ...group,
+          type: group.type || (group.maxSelections === 1 ? 'radio' : 'checkbox'),
+          options: (group.options || []).map(option => ({ ...option, price: option.price ?? option.priceModifier ?? 0 }))
+        })),
       };
     }
 
@@ -234,6 +243,7 @@
             // Normalize cart specially
             const customCart = custom[key];
             result[key] = {
+              ...customCart,
               restaurantId: customCart.restaurantId || null,
               items: Array.isArray(customCart.items) ? customCart.items.map((item, i) => normalizeCartItem(item, i)) : [],
             };

@@ -174,6 +174,11 @@
       flights: generateFlights(200),
       bookings: [],
       alerts: [],
+      search: {
+        tripType: 'roundtrip', origin: '', destination: '', departureDate: '', returnDate: '',
+        passengers: { adults: 1, children: 0, infantsInSeat: 0, infantsOnLap: 0 },
+        cabinClass: 'economy', legs: [],
+      },
       user: {
         id: 'u_1',
         name: 'Demo User',

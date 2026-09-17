@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAppContext } from '../context/AppContext';
+import { useAppStore } from '../lib/store';
 import Navbar from '../components/Navbar';
 import { AIRPORTS, POPULAR_DESTINATIONS, generatePriceCalendar } from '../lib/data';
 
@@ -109,7 +109,7 @@ const ALL_DESTINATIONS = [...EXPLORE_DESTINATIONS, ...EXTRA_DESTINATIONS];
 
 export default function Explore() {
   const navigate = useNavigate();
-  const { state, setSearch } = useAppContext();
+  const { state, setSearch } = useAppStore();
   const sid = state?.sid;
 
   const [origin, setOrigin] = useState(state?.search?.origin || 'SFO');

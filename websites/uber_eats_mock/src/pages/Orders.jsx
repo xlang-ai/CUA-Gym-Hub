@@ -62,7 +62,7 @@ export default function Orders() {
                     <div>
                       <h3 className="font-bold text-lg">{restaurant?.name || 'Unknown Restaurant'}</h3>
                       <p className="text-sm text-gray-500">
-                        {order.items.length} items • {formatCurrency(order.total.total)}
+                        {order.items.length} items • {formatCurrency(typeof order.total === 'number' ? order.total : order.total.total)}
                       </p>
                       <p className="text-xs text-gray-400 mt-1">
                         {new Date(order.created).toLocaleString()}
@@ -206,7 +206,7 @@ export default function Orders() {
               <div className="flex justify-between"><span>Subtotal</span><span>{formatCurrency(receiptOrder.total.subtotal)}</span></div>
               <div className="flex justify-between"><span>Delivery Fee</span><span>{formatCurrency(receiptOrder.total.fee)}</span></div>
               <div className="flex justify-between"><span>Taxes & Fees</span><span>{formatCurrency(receiptOrder.total.tax)}</span></div>
-              <div className="flex justify-between border-t border-gray-100 pt-3 text-lg font-bold"><span>Total</span><span>{formatCurrency(receiptOrder.total.total)}</span></div>
+              <div className="flex justify-between border-t border-gray-100 pt-3 text-lg font-bold"><span>Total</span><span>{formatCurrency(typeof receiptOrder.total === 'number' ? receiptOrder.total : receiptOrder.total.total)}</span></div>
             </div>
           </div>
         </div>

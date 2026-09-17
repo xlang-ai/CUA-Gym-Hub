@@ -1,6 +1,6 @@
 
     import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
-    import { INITIAL_STATE, fetchCustomState, getInitialState, getSessionId, initializeData, saveState } from './data';
+import { INITIAL_STATE, fetchCustomState, getInitialState, getSessionId, initializeData, saveState } from './data';
 
     const createId = (prefix) => `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     const AppStoreContext = createContext(null);
@@ -71,6 +71,39 @@
         setInitialState(nextState);
       }
 
+      const setSearch = (fields) => setState(prev => ({ ...prev, search: { ...(prev.search || {}), ...fields } }));
+      const setMultiLegs = (legs) => setState(prev => ({ ...prev, search: { ...(prev.search || {}), legs } }));
+      const setFilters = (fields) => setState(prev => ({ ...prev, filters: { ...(prev.filters || {}), ...fields } }));
+
+      const togglePriceTracking = (route) => {
+        setState(prev => {
+          const trackedRoutes = prev.trackedRoutes || [];
+          const exists = trackedRoutes.find(
+            r => r.origin === route.origin && r.destination === route.destination
+          );
+          return {
+            ...prev,
+            trackedRoutes: exists
+              ? trackedRoutes.filter(r => !(r.origin === route.origin && r.destination === route.destination))
+              : [...trackedRoutes, { ...route, addedAt: new Date().toISOString() }],
+          };
+        });
+      };
+
+      // Single source of truth for "what changed": diff the live state against the
+      // one initialState captured above, rather than a second provider tracking its own copy.
+      const getSessionInitialState = () => initialState;
+      const getStateDiff = () => {
+        const diff = {};
+        const allKeys = new Set([...Object.keys(initialState || {}), ...Object.keys(state || {})]);
+        for (const key of allKeys) {
+          if (JSON.stringify(initialState?.[key]) !== JSON.stringify(state?.[key])) {
+            diff[key] = { old: initialState?.[key], new: state?.[key] };
+          }
+        }
+        return diff;
+      };
+
       return {
         state,
         addBooking,
@@ -78,6 +111,12 @@
         markAlertRead,
         cancelAlert,
         resetStore,
+        setSearch,
+        setMultiLegs,
+        setFilters,
+        togglePriceTracking,
+        getInitialState: getSessionInitialState,
+        getStateDiff,
         initialState
       };
     };

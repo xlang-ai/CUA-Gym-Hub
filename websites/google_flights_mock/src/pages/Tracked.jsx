@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAppContext } from '../context/AppContext';
+import { useAppStore } from '../lib/store';
 import Navbar from '../components/Navbar';
 import { AIRPORTS } from '../lib/data';
 
@@ -10,7 +10,7 @@ function getAirportCity(code) {
 
 export default function Tracked() {
   const navigate = useNavigate();
-  const { state, togglePriceTracking } = useAppContext();
+  const { state, togglePriceTracking } = useAppStore();
   const trackedRoutes = state.trackedRoutes || [];
   const flights = state.flights || [];
   const sid = state.sid;

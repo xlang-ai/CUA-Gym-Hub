@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAppContext } from '../context/AppContext';
+import { useAppStore } from '../lib/store';
 import { AIRPORTS, generatePriceCalendar } from '../lib/data';
 
 // ─── Tiny helpers ─────────────────────────────────────────────────────────────
@@ -625,7 +625,7 @@ const CABIN_OPTIONS = [
 
 export default function FlightSearchForm({ compact = false }) {
   const navigate = useNavigate();
-  const { state, setSearch, setMultiLegs } = useAppContext();
+  const { state, setSearch, setMultiLegs } = useAppStore();
   const search = state.search;
 
   const [showPassengers, setShowPassengers] = useState(false);

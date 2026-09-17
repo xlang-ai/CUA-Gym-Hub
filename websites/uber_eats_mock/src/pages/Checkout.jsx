@@ -11,7 +11,11 @@
       const { state, placeOrder, calculateCartTotal, applyPromoCode } = useStore();
       const navigate = useNavigate();
       const [loading, setLoading] = useState(false);
-      const [deliveryAddress, setDeliveryAddress] = useState('123 Home St, Apt 4B');
+      const [deliveryAddress, setDeliveryAddress] = useState(() => {
+        const address = state.user?.addresses?.find(a => a.id === state.user.defaultAddressId)
+          || state.user?.addresses?.find(a => a.isDefault);
+        return address ? [address.street, address.apt, address.city, address.state, address.zip].filter(Boolean).join(', ') : '';
+      });
       const [deliveryTime, setDeliveryTime] = useState('ASAP (25-35 min)');
       const [paymentMethod, setPaymentMethod] = useState('Visa 4242');
       const [editing, setEditing] = useState(null);

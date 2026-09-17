@@ -1,8 +1,8 @@
 import React from 'react';
-import { useAppContext } from '../context/AppContext';
+import { useAppStore } from '../lib/store';
 
 export default function Go() {
-  const { state, getInitialState, getStateDiff } = useAppContext();
+  const { state, getInitialState, getStateDiff } = useAppStore();
   const initialState = getInitialState();
   const stateDiff = getStateDiff();
 
