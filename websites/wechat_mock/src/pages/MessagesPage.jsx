@@ -178,7 +178,18 @@ const MessagesPage = () => {
               >
                 <div
                   className={`conversation-item ${conv.isPinned ? 'pinned' : ''}`}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={chatName}
+                  data-control-id={chatName}
+                  data-testid={`conversation-control-${conv.contactId}`}
                   onClick={() => navigate(chatPath)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      navigate(chatPath);
+                    }
+                  }}
                   onTouchStart={(e) => handleTouchStart(conv.contactId, e)}
                   onTouchMove={(e) => handleTouchMove(conv.contactId, e)}
                   onTouchEnd={handleTouchEnd}

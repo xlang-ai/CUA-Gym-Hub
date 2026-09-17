@@ -1,81 +1,32 @@
-import React, { useState, useRef } from 'react';
+import React from 'react';
 import { useAppContext } from '../../context/AppContext';
 
-export default function PeopleCell({ column, item, value }) {
+export default function PeopleCell({ column, item, value, onChange }) {
   const { state, dispatch } = useAppContext();
-  const [open, setOpen] = useState(false);
-  const cellRef = useRef(null);
-  const selectedIds = value?.value || [];
+  const rawValue = value && typeof value === 'object' ? value.value : value;
+  const selectedIds = Array.isArray(rawValue) ? rawValue : (rawValue ? [rawValue] : []);
   const users = state.users;
 
-  const handleToggleUser = (userId) => {
-    const newValue = selectedIds.includes(userId)
-      ? selectedIds.filter(id => id !== userId)
-      : [...selectedIds, userId];
-    dispatch({ type: 'UPDATE_COLUMN_VALUE', payload: { itemId: item.id, columnId: column.id, newValue } });
+  const handleChange = (event) => {
+    const userId = event.target.value;
+    const newValue = userId ? [userId] : [];
+    if (item?.id) {
+      dispatch({ type: 'UPDATE_COLUMN_VALUE', payload: { itemId: item.id, columnId: column.id, newValue } });
+    } else {
+      onChange?.(newValue);
+    }
   };
 
-  const rect = cellRef.current?.getBoundingClientRect();
-
   return (
-    <>
-      <div ref={cellRef} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%' }} onClick={() => setOpen(true)}>
-        {selectedIds.length > 0 ? (
-          <div className="people-cell-avatars">
-            {selectedIds.map(uid => {
-              const user = users[uid];
-              if (!user) return null;
-              return (
-                <div
-                  key={uid}
-                  className="people-cell-avatar"
-                  style={{ background: user.color }}
-                  title={user.name}
-                >
-                  {user.initials}
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="people-cell-empty">+</div>
-        )}
-      </div>
-      {open && (
-        <>
-          <div className="popover-overlay" onClick={() => setOpen(false)} />
-          <div
-            className="popover people-popover"
-            style={{
-              top: rect ? rect.bottom + 4 : 0,
-              left: rect ? rect.left - 60 : 0,
-            }}
-          >
-            <div className="people-popover-list">
-              {Object.values(users).map(user => (
-                <div
-                  key={user.id}
-                  className="people-popover-item"
-                  onClick={() => handleToggleUser(user.id)}
-                >
-                  <input
-                    type="checkbox"
-                    checked={selectedIds.includes(user.id)}
-                    readOnly
-                  />
-                  <div
-                    className="people-popover-avatar"
-                    style={{ background: user.color }}
-                  >
-                    {user.initials}
-                  </div>
-                  <span className="people-popover-name">{user.name}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </>
-      )}
-    </>
+    <select
+      className="people-cell w-full h-full border-0 outline-none text-center cursor-pointer"
+      aria-label={`${column?.title || 'Assignee'}${item?.name ? ` for ${item.name}` : ''}`}
+      data-control-id={`${column?.id || 'people'}-${item?.id || 'cell'}`}
+      value={selectedIds[0] || ''}
+      onChange={handleChange}
+    >
+      <option value="">(unassigned)</option>
+      {Object.values(users || {}).map(user => <option key={user.id} value={user.id}>{user.name}</option>)}
+    </select>
   );
 }
