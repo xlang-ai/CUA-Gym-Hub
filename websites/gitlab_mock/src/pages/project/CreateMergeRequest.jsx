@@ -7,7 +7,7 @@ export default function CreateMergeRequest() {
   const { projectId } = useParams();
   const { state, updateState } = useStore();
   const navigate = useNavigate();
-  const project = state.projects.find(p => p.id === parseInt(projectId));
+  const project = state.projects.find(p => p.id === (state.projects.find(p => String(p.id) === projectId)?.id ?? projectId));
   
   const [sourceBranch, setSourceBranch] = useState(project?.branches?.[0] || '');
   const [targetBranch, setTargetBranch] = useState('main');
@@ -28,7 +28,7 @@ export default function CreateMergeRequest() {
     e.preventDefault();
     const newMr = {
       id: (state.mergeRequests?.length || 0) + 1,
-      projectId: parseInt(projectId),
+      projectId: (state.projects.find(p => String(p.id) === projectId)?.id ?? projectId),
       title,
       description,
       sourceBranch,

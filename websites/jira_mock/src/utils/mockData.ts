@@ -123,7 +123,7 @@ export const initializeData = (sid: string | null = null, customState: Partial<A
   const ik = initialKey(sid);
 
   if (customState) {
-    const data = deepMergeWithDefaults(getDefaultData(), customState);
+    const data = { ...getDefaultData(), ...customState } as AppState;
     localStorage.setItem(sk, JSON.stringify(data));
     localStorage.setItem(ik, JSON.stringify(data));
     return data;

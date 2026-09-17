@@ -6,13 +6,13 @@ import { ShieldAlert, CheckCircle, AlertTriangle } from 'lucide-react';
 export default function Security() {
   const { projectId } = useParams();
   const { state, updateState } = useStore();
-  const vulns = state.vulnerabilities.filter(v => v.projectId === parseInt(projectId));
+  const vulns = state.vulnerabilities.filter(v => v.projectId === (state.projects.find(p => String(p.id) === projectId)?.id ?? projectId));
   const createSecurityIssue = (vulnerability) => {
     const issueId = Math.max(0, ...state.issues.map(issue => issue.id)) + 1;
     updateState(prev => ({
       issues: [...prev.issues, {
         id: issueId,
-        projectId: parseInt(projectId),
+        projectId: (state.projects.find(p => String(p.id) === projectId)?.id ?? projectId),
         title: `Investigate vulnerability: ${vulnerability.name}`,
         description: `Created from security finding #${vulnerability.id}. Severity: ${vulnerability.severity}.`,
         status: 'open',

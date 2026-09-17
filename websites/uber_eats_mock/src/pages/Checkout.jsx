@@ -8,13 +8,15 @@
     const modifierList = (modifiers) => Object.values(modifiers || {}).flatMap(mod => Array.isArray(mod) ? mod : [mod]);
 
     export default function Checkout() {
-      const { state, placeOrder, calculateCartTotal } = useStore();
+      const { state, placeOrder, calculateCartTotal, applyPromoCode } = useStore();
       const navigate = useNavigate();
       const [loading, setLoading] = useState(false);
       const [deliveryAddress, setDeliveryAddress] = useState('123 Home St, Apt 4B');
       const [deliveryTime, setDeliveryTime] = useState('ASAP (25-35 min)');
       const [paymentMethod, setPaymentMethod] = useState('Visa 4242');
       const [editing, setEditing] = useState(null);
+      const [promoCode, setPromoCode] = useState('');
+      const [promoError, setPromoError] = useState('');
       
       const { items, restaurantId } = state.cart;
       const restaurant = state.restaurants.find(r => r.id === restaurantId);
@@ -42,6 +44,11 @@
           setLoading(false);
           navigate('/orders');
         }, 1500);
+      };
+
+      const handlePromo = () => {
+        const result = applyPromoCode(promoCode);
+        setPromoError(result.ok ? '' : result.error);
       };
 
       return (
@@ -141,6 +148,16 @@
                      </div>
                    ))}
                 </div>
+              </div>
+
+              <div className="rounded-xl border border-gray-200 p-4 space-y-3">
+                <h2 className="text-xl font-bold">Promo code</h2>
+                <div className="flex gap-2">
+                  <input aria-label="Promo code" value={promoCode} onChange={(e) => setPromoCode(e.target.value)} className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+                  <button onClick={handlePromo} className="rounded-lg bg-black px-4 py-2 text-sm font-bold text-white">Apply</button>
+                </div>
+                {state.cart.promoCode && <p className="text-sm text-green-600">Applied {state.cart.promoCode}: ${state.cart.promoDiscount} off</p>}
+                {promoError && <p className="text-sm text-red-600">{promoError}</p>}
               </div>
             </div>
 

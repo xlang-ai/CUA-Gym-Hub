@@ -20,7 +20,7 @@
       const [codeSearchQuery, setCodeSearchQuery] = useState('');
       const [showSearchResults, setShowSearchResults] = useState(false);
 
-      const files = state.files.filter(f => f.repoId === repo.id && f.branch === currentBranch);
+      const files = (state.files || []).filter(f => f.repoId === repo.id && f.branch === currentBranch);
       const commits = state.commits.filter(c => c.repoId === repo.id && c.branch === currentBranch);
       const lastCommit = commits[0];
       const branches = state.branches.filter(b => b.repoId === repo.id);

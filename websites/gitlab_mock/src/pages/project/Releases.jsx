@@ -7,7 +7,7 @@ import { formatDistanceToNow } from 'date-fns';
 export default function Releases() {
   const { projectId } = useParams();
   const { state, updateState } = useStore();
-  const releases = state.releases ? state.releases.filter(r => r.projectId === parseInt(projectId)) : [];
+  const releases = state.releases ? state.releases.filter(r => r.projectId === (state.projects.find(p => String(p.id) === projectId)?.id ?? projectId)) : [];
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [newRelease, setNewRelease] = useState({ tagName: '', name: '', description: '' });
 
@@ -15,7 +15,7 @@ export default function Releases() {
     e.preventDefault();
     const release = {
       id: (state.releases?.length || 0) + 1,
-      projectId: parseInt(projectId),
+      projectId: (state.projects.find(p => String(p.id) === projectId)?.id ?? projectId),
       tagName: newRelease.tagName,
       name: newRelease.name,
       description: newRelease.description,

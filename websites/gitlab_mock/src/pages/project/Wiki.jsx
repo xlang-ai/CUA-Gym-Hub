@@ -7,7 +7,7 @@ import { Edit, Save } from 'lucide-react';
 export default function Wiki() {
   const { projectId } = useParams();
   const { state, updateState } = useStore();
-  const pages = state.wiki.filter(p => p.projectId === parseInt(projectId));
+  const pages = state.wiki.filter(p => p.projectId === (state.projects.find(p => String(p.id) === projectId)?.id ?? projectId));
   const [selectedPageId, setSelectedPageId] = useState(pages[0]?.id);
   const [isEditing, setIsEditing] = useState(false);
   const [editContent, setEditContent] = useState('');

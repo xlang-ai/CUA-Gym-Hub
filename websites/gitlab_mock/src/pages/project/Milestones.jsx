@@ -6,7 +6,7 @@ import { Flag, Calendar } from 'lucide-react';
 export default function Milestones() {
   const { projectId } = useParams();
   const { state } = useStore();
-  const milestones = state.milestones.filter(m => m.projectId === parseInt(projectId));
+  const milestones = state.milestones.filter(m => m.projectId === (state.projects.find(p => String(p.id) === projectId)?.id ?? projectId));
 
   return (
     <div>

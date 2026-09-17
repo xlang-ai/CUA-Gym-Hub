@@ -64,7 +64,7 @@
             ...state,
             repos: [...state.repos, repo],
             branches: [...state.branches, branch],
-            files: [...state.files, ...newFiles],
+            files: [...(state.files || []), ...newFiles],
           };
         }
 
@@ -202,7 +202,7 @@
           const forkedBranches = state.branches
             .filter(b => b.repoId === sourceRepo.id)
             .map(b => ({ ...b, id: `b_fork_${Date.now()}_${b.id}`, repoId: forkedRepoId }));
-          const forkedFiles = state.files
+          const forkedFiles = (state.files || [])
             .filter(f => f.repoId === sourceRepo.id)
             .map(f => ({ ...f, id: `f_fork_${Date.now()}_${f.id}`, repoId: forkedRepoId }));
           const forkedCommits = state.commits
@@ -219,7 +219,7 @@
               forkedRepo
             ],
             branches: [...state.branches, ...forkedBranches],
-            files: [...state.files, ...forkedFiles],
+            files: [...(state.files || []), ...forkedFiles],
             commits: [...state.commits, ...forkedCommits],
           };
         }
@@ -230,7 +230,7 @@
             issues: state.issues.filter(i => i.repoId !== action.payload.repoId),
             pullRequests: state.pullRequests.filter(p => p.repoId !== action.payload.repoId),
             branches: state.branches.filter(b => b.repoId !== action.payload.repoId),
-            files: state.files.filter(f => f.repoId !== action.payload.repoId),
+            files: (state.files || []).filter(f => f.repoId !== action.payload.repoId),
             commits: state.commits.filter(c => c.repoId !== action.payload.repoId),
             wiki: state.wiki.filter(w => w.repoId !== action.payload.repoId),
             actions: state.actions.filter(a => a.repoId !== action.payload.repoId),
@@ -520,7 +520,7 @@
         case ACTIONS.UPDATE_FILE:
           return {
             ...state,
-            files: state.files.map(f =>
+            files: (state.files || []).map(f =>
               f.id === action.payload.fileId
                 ? { ...f, content: action.payload.content }
                 : f

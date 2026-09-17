@@ -73,13 +73,53 @@
       return null;
     };
 
+    const serializeCurrentState = (state) => {
+      if (!Array.isArray(state?.boards)) return state;
+      const boards = Object.fromEntries(state.boards.map(board => {
+        const { columns, groups, items, updates, activities, ...rest } = board;
+        return [board.id, {
+          ...rest,
+          columnIds: (columns || []).map(column => column.id),
+          groupIds: (groups || []).map(group => group.id),
+          updatedAt: board.updatedAt || new Date().toISOString()
+        }];
+      }));
+      const usersByName = Object.fromEntries(Object.values(state.users || {}).map(user => [user.name, user.id]));
+      const items = Object.fromEntries(state.boards.flatMap(board => (board.items || []).map(item => [item.id, {
+        ...item,
+        boardId: item.boardId || board.id,
+        columnValues: Object.fromEntries(Object.entries(item.columnValues || {}).map(([columnId, rawValue]) => {
+          const value = rawValue && typeof rawValue === 'object' && Object.prototype.hasOwnProperty.call(rawValue, 'value')
+            ? rawValue.value
+            : rawValue;
+          const column = (board.columns || []).find(candidate => candidate.id === columnId);
+          const normalized = column?.type === 'people'
+            ? (Array.isArray(value) ? value : [value]).filter(Boolean).map(candidate => usersByName[candidate] || candidate)
+            : value;
+          return [columnId, { value: column?.type === 'people' ? normalized : normalized }];
+        })),
+        subitemIds: item.subitemIds || (item.subitems || []).map(subitem => subitem.id),
+        updatedAt: item.updatedAt || new Date().toISOString()
+      }])));
+      const pathBoardId = window.location.pathname.match(/^\/board\/([^/]+)/)?.[1];
+      return {
+        ...state,
+        boards,
+        items,
+        ui: {
+          ...(state.ui || {}),
+          activeBoardId: pathBoardId || state.ui?.activeBoardId || state.boards[0]?.id || null
+        }
+      };
+    };
+
     export const saveState = (state, sid = null) => {
       localStorage.setItem(storageKey(sid), JSON.stringify(state));
       const url = sid ? `/post?sid=${encodeURIComponent(sid)}` : '/post';
       fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'set_current', state, merge: false }),
+        body: JSON.stringify({ action: 'set_current', state: serializeCurrentState(state), merge: false }),
       }).catch(() => {});
     };
 

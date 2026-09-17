@@ -1,58 +1,38 @@
-import React, { useState, useRef } from 'react';
+import React from 'react';
 import { useAppContext } from '../../context/AppContext';
 
-export default function StatusCell({ column, item, value }) {
+export default function StatusCell({ column, item, value, onChange }) {
   const { dispatch } = useAppContext();
-  const [open, setOpen] = useState(false);
-  const cellRef = useRef(null);
   const labels = column.settings?.labels || {};
-  const labelIdx = value?.value;
+  const entries = Object.entries(labels);
+  const labelIdx = value && typeof value === 'object' ? value.value : value;
   const label = labelIdx !== null && labelIdx !== undefined ? labels[labelIdx] : null;
+  const labelText = label?.text || label?.label || '';
+  const labelColor = label?.color || '#C4C4C4';
 
-  const handleClick = () => setOpen(true);
-  const handleSelect = (idx) => {
-    dispatch({ type: 'UPDATE_COLUMN_VALUE', payload: { itemId: item.id, columnId: column.id, newValue: idx } });
-    setOpen(false);
+  const handleChange = (event) => {
+    const next = event.target.value;
+    const parsed = entries.some(([idx]) => String(idx) === next) ? Number(next) : next;
+    if (item?.id) {
+      dispatch({ type: 'UPDATE_COLUMN_VALUE', payload: { itemId: item.id, columnId: column.id, newValue: parsed } });
+    } else {
+      onChange?.(parsed);
+    }
   };
 
-  const bgColor = label ? label.color : '#C4C4C4';
-  const text = label ? label.text : '';
-
-  const rect = cellRef.current?.getBoundingClientRect();
-
   return (
-    <>
-      <div
-        ref={cellRef}
-        className="status-cell"
-        style={{ background: bgColor, width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-        onClick={handleClick}
-      >
-        {text}
-      </div>
-      {open && (
-        <>
-          <div className="popover-overlay" onClick={() => setOpen(false)} />
-          <div
-            className="popover status-popover"
-            style={{
-              top: rect ? rect.bottom + 4 : 0,
-              left: rect ? rect.left : 0,
-            }}
-          >
-            {Object.entries(labels).map(([idx, lbl]) => (
-              <div
-                key={idx}
-                className="status-option"
-                style={{ background: lbl.color }}
-                onClick={() => handleSelect(Number(idx))}
-              >
-                {lbl.text || '(empty)'}
-              </div>
-            ))}
-          </div>
-        </>
-      )}
-    </>
+    <select
+      className="status-cell w-full h-full border-0 outline-none text-center cursor-pointer"
+      aria-label={`${column.title}: ${labelText || 'empty'}${item?.name ? ` for ${item.name}` : ''}`}
+      data-control-id={`${column.id}-${item?.id || 'cell'}`}
+      value={labelIdx === null || labelIdx === undefined ? '' : String(labelIdx)}
+      style={{ background: labelColor, color: labelColor === '#333333' ? '#fff' : 'inherit' }}
+      onChange={handleChange}
+    >
+      <option value="">(empty)</option>
+      {entries.map(([idx, option]) => (
+        <option key={idx} value={idx}>{option.text || option.label || '(empty)'}</option>
+      ))}
+    </select>
   );
 }

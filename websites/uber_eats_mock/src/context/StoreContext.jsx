@@ -109,9 +109,14 @@
             ...curr,
             cart: {
               restaurantId: item.restaurantId,
+              restaurantName: curr.restaurants.find(rest => rest.id === item.restaurantId)?.name || '',
+              promoCode: null,
+              promoDiscount: 0,
               items: [...curr.cart.items, {
                 cartItemId: generateId(),
                 menuItem: item,
+                menuItemId: item.id,
+                name: item.name,
                 quantity,
                 modifiers,
                 instructions
@@ -129,9 +134,14 @@
           ...curr,
           cart: {
             restaurantId: item.restaurantId,
+            restaurantName: curr.restaurants.find(rest => rest.id === item.restaurantId)?.name || '',
+            promoCode: null,
+            promoDiscount: 0,
             items: [{
               cartItemId: generateId(),
               menuItem: item,
+              menuItemId: item.id,
+              name: item.name,
               quantity,
               modifiers,
               instructions
@@ -153,6 +163,9 @@
             cart: {
               ...curr.cart,
               restaurantId: newItems.length === 0 ? null : curr.cart.restaurantId,
+              restaurantName: newItems.length === 0 ? '' : curr.cart.restaurantName,
+              promoCode: newItems.length === 0 ? null : curr.cart.promoCode,
+              promoDiscount: newItems.length === 0 ? 0 : curr.cart.promoDiscount,
               items: newItems
             }
           };
@@ -202,9 +215,14 @@
             ...curr,
             cart: {
               restaurantId: order.restaurantId,
+              restaurantName: order.restaurantName || curr.restaurants.find(rest => rest.id === order.restaurantId)?.name || '',
+              promoCode: null,
+              promoDiscount: 0,
               items: order.items.map(item => ({
                 ...item,
-                cartItemId: generateId()
+                cartItemId: generateId(),
+                menuItemId: item.menuItemId || item.menuItem?.id,
+                name: item.name || item.menuItem?.name,
               }))
             }
           };
@@ -223,14 +241,25 @@
         });
       };
 
-      const calculateCartTotal = (items) => {
+  const calculateCartTotal = (items) => {
         const subtotal = items.reduce((sum, item) => {
           const modTotal = Object.values(item.modifiers).flatMap(m => Array.isArray(m) ? m : [m]).reduce((mSum, m) => mSum + (m.price || 0), 0);
           return sum + ((item.menuItem.price + modTotal) * item.quantity);
         }, 0);
         const fee = 2.99; // Mock fee
         const tax = subtotal * 0.08;
-        return { subtotal, fee, tax, total: subtotal + fee + tax };
+        const discount = Number(state?.cart?.promoDiscount || 0);
+        return { subtotal, fee, tax, discount, total: subtotal + fee + tax - discount };
+      };
+
+      const applyPromoCode = (code) => {
+        const normalized = String(code || '').trim().toUpperCase();
+        const promo = state?.promotions?.find(item => item.code === normalized);
+        if (!promo) return { ok: false, error: 'Promo code not found' };
+        const subtotal = calculateCartTotal(state.cart.items).subtotal;
+        if (subtotal < promo.minOrder) return { ok: false, error: `Minimum order is $${promo.minOrder}` };
+        setState(curr => ({ ...curr, cart: { ...curr.cart, promoCode: normalized, promoDiscount: promo.discountAmount || 0 } }));
+        return { ok: true };
       };
 
       const getDebugState = () => {
@@ -259,6 +288,7 @@
           reorder,
           toggleFavorite,
           calculateCartTotal,
+          applyPromoCode,
           getDebugState
         }}>
           {children}

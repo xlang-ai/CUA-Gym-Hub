@@ -29,7 +29,7 @@ const IssueCard = ({ issue, onDragStart }) => (
 export default function Issues() {
   const { projectId } = useParams();
   const { state, updateState } = useStore();
-  const issues = state.issues.filter(i => i.projectId === parseInt(projectId));
+  const issues = state.issues.filter(i => i.projectId === (state.projects.find(p => String(p.id) === projectId)?.id ?? projectId));
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [newIssue, setNewIssue] = useState({ title: '', description: '', labels: 'bug' });
 
@@ -66,7 +66,7 @@ export default function Issues() {
     event.preventDefault();
     const issue = {
       id: Math.max(0, ...state.issues.map(item => item.id)) + 1,
-      projectId: parseInt(projectId),
+      projectId: (state.projects.find(p => String(p.id) === projectId)?.id ?? projectId),
       title: newIssue.title,
       description: newIssue.description,
       status: 'open',

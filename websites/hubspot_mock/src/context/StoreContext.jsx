@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useReducer, useEffect, useRef, useState } from 'react';
 import {
   getSessionId,
+  createInitialData,
   fetchCustomState,
   initializeData,
   saveState,
@@ -129,14 +130,11 @@ export function StoreProvider({ children }) {
   const [ready, setReady] = useState(false);
 
   // Check if this is a page refresh (localStorage already has the initial key)
-  const isRefresh = localStorage.getItem(initialKey(sid)) !== null;
+  const isRefresh = useRef(localStorage.getItem(initialKey(sid)) !== null).current;
 
   const [state, dispatch] = useReducer(reducer, null, () => {
-    if (isRefresh) {
-      return initializeData(sid);
-    }
     // Use default data until the async session state check completes.
-    return initializeData(sid);
+    return createInitialData();
   });
 
   useEffect(() => {
@@ -186,6 +184,8 @@ export function StoreProvider({ children }) {
     });
     return diff;
   };
+
+  if (!ready) return <div>Loading...</div>;
 
   return (
     <StoreContext.Provider value={{ state, dispatch, initialState: initialStateSnap, getDiff }}>

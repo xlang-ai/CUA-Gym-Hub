@@ -1,9 +1,39 @@
 
     import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
-    import { INITIAL_STATE, initializeData, getInitialState, fetchCustomState, getSessionId, saveState } from '../utils/mockData';
+    import { INITIAL_STATE, initializeData as initializeRawData, getInitialState, fetchCustomState, getSessionId, saveState } from '../utils/mockData';
     import { v4 as uuidv4 } from 'uuid';
 
     const StoreContext = createContext();
+
+    // The task corpus uses normalized entity maps while this legacy context
+    // renders array-based boards. Adapt at the context boundary.
+    const initializeData = (sid = null, customState = null) => {
+      const data = initializeRawData(sid, customState);
+      if (Array.isArray(data?.boards)) return data;
+      const users = Object.values(data?.users || {});
+      const workspaces = Object.values(data?.workspaces || {});
+      const columns = Object.values(data?.columns || {});
+      const groups = Object.values(data?.groups || {});
+      const items = Object.values(data?.items || {});
+      const boards = Object.values(data?.boards || {}).map(board => ({
+        ...board,
+        columns: columns.filter(column => board.columnIds?.includes(column.id)),
+        groups: groups.filter(group => board.groupIds?.includes(group.id)),
+        items: items.filter(item => item.boardId === board.id).map(item => ({
+          ...item,
+          columnValues: Object.fromEntries(Object.entries(item.columnValues || {}).map(([id, value]) => [id, value?.value ?? value]))
+        })),
+        updates: Object.values(data.updates || {}).filter(update => update.boardId === board.id),
+        activities: Object.values(data.activityLog || {}).filter(activity => activity.boardId === board.id)
+      }));
+      return {
+        ...data,
+        users,
+        workspaces,
+        boards,
+        currentUser: users.find(user => user.id === data.currentUserId) || users[0]
+      };
+    };
 
     export const useStore = () => useContext(StoreContext);
 

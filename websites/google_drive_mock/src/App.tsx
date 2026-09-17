@@ -11,6 +11,7 @@ import { Search } from './pages/Search';
 import { Go } from './pages/Go';
 import { CreateModal } from './components/CreateModal';
 import { UploadProgress } from './components/UploadProgress';
+import { ToastProvider } from './context/ToastContext';
 
 // Preserve query params (e.g. ?sid=xxx) when redirecting
 function RedirectWithQuery({ to }: { to: string }) {
@@ -81,9 +82,11 @@ const Layout = () => {
 function App() {
   return (
     <FileSystemProvider>
+      <ToastProvider>
       <BrowserRouter>
         <Layout />
       </BrowserRouter>
+      </ToastProvider>
     </FileSystemProvider>
   );
 }

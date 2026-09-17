@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
+import { StoreProvider } from './context/StoreContext';
 import { useAppContext } from './context/AppContext';
 import Sidebar from './components/Sidebar';
 import Board from './pages/Board';
@@ -85,6 +86,7 @@ function App() {
   return (
     <BrowserRouter>
       <AppProvider>
+        <StoreProvider>
         <Routes>
           <Route path="/go" element={<Go />} />
           <Route path="*" element={
@@ -100,6 +102,7 @@ function App() {
             </div>
           } />
         </Routes>
+        </StoreProvider>
       </AppProvider>
     </BrowserRouter>
   );

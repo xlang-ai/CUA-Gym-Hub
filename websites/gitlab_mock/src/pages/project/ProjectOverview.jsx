@@ -32,7 +32,7 @@ const FileTreeItem = ({ item, depth = 0, onSelectFile, selectedFile }) => {
 export default function ProjectOverview() {
   const { projectId } = useParams();
   const { state } = useStore();
-  const project = state.projects.find(p => p.id === parseInt(projectId));
+  const project = state.projects.find(p => String(p.id) === projectId);
   const [selectedBranch, setSelectedBranch] = useState(project?.branches?.[0] || 'main');
   const [selectedFile, setSelectedFile] = useState(null);
 

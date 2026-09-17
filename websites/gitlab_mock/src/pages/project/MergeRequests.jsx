@@ -9,7 +9,7 @@ export default function MergeRequests() {
   const { state } = useStore();
   const navigate = useNavigate();
   const { search } = useLocation();
-  const mrs = state.mergeRequests.filter(mr => mr.projectId === parseInt(projectId));
+  const mrs = state.mergeRequests.filter(mr => mr.projectId === (state.projects.find(p => String(p.id) === projectId)?.id ?? projectId));
 
   return (
     <div>

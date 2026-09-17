@@ -6,7 +6,7 @@ import { Database, Copy, Trash2 } from 'lucide-react';
 export default function Registry() {
   const { projectId } = useParams();
   const { state, updateState } = useStore();
-  const images = state.registry.filter(i => i.projectId === parseInt(projectId));
+  const images = state.registry.filter(i => i.projectId === (state.projects.find(p => String(p.id) === projectId)?.id ?? projectId));
   const [copiedId, setCopiedId] = useState(null);
   const [pendingDelete, setPendingDelete] = useState(null);
 

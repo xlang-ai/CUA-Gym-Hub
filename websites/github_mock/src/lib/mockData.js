@@ -684,7 +684,7 @@
       const ik = initialKey(sid);
 
       if (customState) {
-        const initialData = deepMergeWithDefaults(createDefaultData(), customState);
+        const initialData = { ...customState };
         localStorage.setItem(sk, JSON.stringify(initialData));
         localStorage.setItem(ik, JSON.stringify(initialData));
         return initialData;
